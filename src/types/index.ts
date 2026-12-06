@@ -3,8 +3,17 @@ export type Note = {
   title: string;
   content: string;
   tags: string[];
+  sourceFileName?: string;
   createdAt: string;
   updatedAt: string;
+};
+
+export type ImportState = {
+  status: "idle" | "reading" | "previewing" | "error";
+  fileName?: string;
+  title?: string;
+  extractedText?: string;
+  error?: string;
 };
 
 export type Question = {
@@ -12,9 +21,29 @@ export type Question = {
   noteId: string;
   prompt: string;
   answer: string;
+  options?: string[];
 };
 
 export type QuizResult = {
   questionId: string;
   correct: boolean;
+};
+
+export type StudyCard = {
+  id: string;
+  noteId: string;
+  front: string;
+  back: string;
+  cardType: "definition" | "concept" | "application" | "comparison";
+  difficulty: "easy" | "medium" | "hard";
+  sourceText?: string;
+};
+
+export type StudyCardRequest = {
+  subject?: string;
+  courseLevel?: string;
+  noteTitle: string;
+  noteContent: string;
+  cardCount: number;
+  preferredTypes?: StudyCard["cardType"][];
 };
