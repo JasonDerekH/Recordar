@@ -2,12 +2,11 @@ import { useState } from "react";
 import { HomePage } from "./pages/HomePage";
 import { NotesPage } from "./pages/NotesPage";
 import { QuizPage } from "./pages/QuizPage";
-import type { Note } from "./types";
+import { extractText } from "./services/documentParser";
+import type { ImportState, Note } from "./types";
 
 type Page = "home" | "notes" | "quiz";
 
-// Main application component that manages the state and rendering of different pages.
-//notes : Note[] onNotesChange processes the array of Notes and returns nothing
 export function App({
   notes,
   onNotesChange,
@@ -15,22 +14,20 @@ export function App({
   notes: Note[];
   onNotesChange: (notes: Note[]) => void;
 }) {
-  // State for the current page and the selected note.
   const [page, setPage] = useState<Page>("home");
-  // State for the currently selected note.
   const [selected, setSelected] = useState<Note | undefined>(notes[0]);
+  const [importState, setImportState] = useState<ImportState>({
+    status: "idle",
+  });
 
-  // Saves the note with the given title and content.
   function save(title: string, content: string) {
-    // Get the current timestamp for the note's creation and update times.
     const now = new Date().toISOString();
-
-    // Create the note, preserving its ID and creation time if it already exists.
     const note: Note = {
       id: selected?.id ?? crypto.randomUUID(),
       title,
       content,
       tags: [],
+      sourceFileName: selected?.sourceFileName,
       createdAt: selected?.createdAt ?? now,
       updatedAt: now,
     };
@@ -42,21 +39,55 @@ export function App({
     setPage("notes");
   }
 
-  function importNote(title: string, content: string) {
+  async function handleImport(file: File) {
+    setImportState({ status: "reading", fileName: file.name });
+
+    try {
+      const extractedText = await extractText(file);
+      const title = file.name.replace(/\.(txt|docx)$/i, "");
+
+      if (!extractedText.trim()) {
+        throw new Error("The document does not contain any readable text.");
+      }
+
+      setImportState({
+        status: "previewing",
+        fileName: file.name,
+        title: title || "Imported note",
+        extractedText: extractedText.trim(),
+      });
+    } catch (error) {
+      setImportState({
+        status: "error",
+        fileName: file.name,
+        error: error instanceof Error ? error.message : "Unable to read file.",
+      });
+    }
+  }
+
+  function saveImportedNote(title: string, content: string) {
+    if (!content.trim()) return;
     const now = new Date().toISOString();
     const note: Note = {
       id: crypto.randomUUID(),
-      title,
-      content,
+      title: title.trim() || "Imported note",
+      content: content.trim(),
       tags: [],
+      sourceFileName: importState.fileName,
       createdAt: now,
       updatedAt: now,
     };
 
     onNotesChange([note, ...notes]);
     setSelected(note);
+    setImportState({ status: "idle" });
     setPage("notes");
   }
+
+  function cancelImport() {
+    setImportState({ status: "idle" });
+  }
+
   return (
     <div className="app-shell">
       <header>
@@ -89,7 +120,10 @@ export function App({
             selected={selected}
             onSelect={setSelected}
             onSave={save}
-            onImport={importNote}
+            onImport={handleImport}
+            importState={importState}
+            onSaveImport={saveImportedNote}
+            onCancelImport={cancelImport}
             onStartQuiz={() => setPage("quiz")}
           />
         )}

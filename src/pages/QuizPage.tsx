@@ -2,11 +2,11 @@ import { useState } from "react";
 import type { Note } from "../types";
 import { QuizCard } from "../components/QuizCard";
 import { ProgressBar } from "../components/ProgressBar";
-import { checkAnswer, generateQuestions } from "../utils/quizUtils";
+import { checkAnswer, generateQuiz } from "../services/quizGenerator";
 import type { QuizResult } from "../types";
 
 export function QuizPage({ note }: { note?: Note }) {
-  const questions = note ? generateQuestions(note) : [];
+  const questions = note ? generateQuiz(note) : [];
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<QuizResult[]>([]);
   const [lastAnswer, setLastAnswer] = useState<{ submitted: string; correct: boolean }>();
