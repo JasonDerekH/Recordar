@@ -1,26 +1,12 @@
-import type { Question } from "../types";
+import type { QuizQuestion } from "../types";
+import { request } from "./apiClient";
 
-type GenerateQuizRequest = {
-  noteText: string;
-  subject?: string;
-  courseLevel?: string;
-  cardCount?: number;
-};
-
-export async function generateQuizFromBackend(
-  request: GenerateQuizRequest,
-): Promise<Question[]> {
-  const response = await fetch("/api/generate-quiz", {
+export async function generateQuizForNote(noteId: string): Promise<QuizQuestion[]> {
+  return request<QuizQuestion[]>(`/api/notes/${noteId}/generate-quiz`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(request),
   });
+}
 
-  if (!response.ok) {
-    throw new Error("The quiz service could not generate questions.");
-  }
-
-  return response.json() as Promise<Question[]>;
+export async function getQuestionsForNote(noteId: string) {
+  return request<QuizQuestion[]>(`/api/notes/${noteId}/questions`);
 }

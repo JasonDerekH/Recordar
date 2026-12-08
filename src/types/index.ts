@@ -24,6 +24,22 @@ export type Question = {
   options?: string[];
 };
 
+export type QuizQuestion = {
+  id: string;
+  noteId: string;
+  question: string;
+  answer: string;
+  options?: string[];
+};
+
+export type QuizAttempt = {
+  id: string;
+  noteId: string;
+  score: number;
+  totalQuestions: number;
+  completedAt: string;
+};
+
 export type QuizResult = {
   questionId: string;
   correct: boolean;

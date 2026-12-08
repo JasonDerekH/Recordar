@@ -3,6 +3,7 @@ import { HomePage } from "./pages/HomePage";
 import { NotesPage } from "./pages/NotesPage";
 import { QuizPage } from "./pages/QuizPage";
 import { extractText } from "./services/documentParser";
+import { createNote, updateNote } from "./services/notesApi";
 import type { ImportState, Note } from "./types";
 
 type Page = "home" | "notes" | "quiz";
@@ -19,24 +20,27 @@ export function App({
   const [importState, setImportState] = useState<ImportState>({
     status: "idle",
   });
+  const [apiError, setApiError] = useState("");
 
-  function save(title: string, content: string) {
-    const now = new Date().toISOString();
-    const note: Note = {
-      id: selected?.id ?? crypto.randomUUID(),
-      title,
-      content,
-      tags: [],
-      sourceFileName: selected?.sourceFileName,
-      createdAt: selected?.createdAt ?? now,
-      updatedAt: now,
-    };
-    const next = selected
-      ? notes.map((item) => (item.id === selected.id ? note : item))
-      : [note, ...notes];
-    onNotesChange(next);
-    setSelected(note);
-    setPage("notes");
+  async function save(title: string, content: string) {
+    setApiError("");
+    try {
+      const note = selected
+        ? await updateNote(selected.id, {
+            title,
+            content,
+            sourceFileName: selected.sourceFileName,
+          })
+        : await createNote({ title, content });
+      const next = selected
+        ? notes.map((item) => (item.id === selected.id ? note : item))
+        : [note, ...notes];
+      onNotesChange(next);
+      setSelected(note);
+      setPage("notes");
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : "Could not save note.");
+    }
   }
 
   async function handleImport(file: File) {
@@ -65,23 +69,23 @@ export function App({
     }
   }
 
-  function saveImportedNote(title: string, content: string) {
+  async function saveImportedNote(title: string, content: string) {
     if (!content.trim()) return;
-    const now = new Date().toISOString();
-    const note: Note = {
-      id: crypto.randomUUID(),
-      title: title.trim() || "Imported note",
-      content: content.trim(),
-      tags: [],
-      sourceFileName: importState.fileName,
-      createdAt: now,
-      updatedAt: now,
-    };
+    setApiError("");
+    try {
+      const note = await createNote({
+        title: title.trim() || "Imported note",
+        content: content.trim(),
+        sourceFileName: importState.fileName,
+      });
 
-    onNotesChange([note, ...notes]);
-    setSelected(note);
-    setImportState({ status: "idle" });
-    setPage("notes");
+      onNotesChange([note, ...notes]);
+      setSelected(note);
+      setImportState({ status: "idle" });
+      setPage("notes");
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : "Could not save note.");
+    }
   }
 
   function cancelImport() {
@@ -110,6 +114,11 @@ export function App({
         </nav>
         <span className="header-note">A place to remember</span>
       </header>
+      {apiError && (
+        <p className="api-error" role="alert">
+          {apiError}
+        </p>
+      )}
       <main>
         {page === "home" && (
           <HomePage noteCount={notes.length} onStart={() => setPage("notes")} />

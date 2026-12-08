@@ -1,18 +1,29 @@
-import { StrictMode, useState } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { sampleNotes } from "./data/sampleNotes";
-import { loadNotes, saveNotes } from "./services/storage";
+import { getNotes } from "./services/notesApi";
 import type { Note } from "./types";
 import "./styles.css";
 
 function Root() {
-  const [notes, setNotes] = useState<Note[]>(() => loadNotes(sampleNotes));
-  function updateNotes(next: Note[]) {
-    setNotes(next);
-    saveNotes(next);
+  const [notes, setNotes] = useState<Note[]>();
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getNotes()
+      .then(setNotes)
+      .catch((reason: Error) => setError(reason.message));
+  }, []);
+
+  if (error) {
+    return <main className="app-message">Could not load notes: {error}</main>;
   }
-  return <App notes={notes} onNotesChange={updateNotes} />;
+
+  if (!notes) {
+    return <main className="app-message">Loading your notes...</main>;
+  }
+
+  return <App notes={notes} onNotesChange={setNotes} />;
 }
 
 createRoot(document.getElementById("root")!).render(

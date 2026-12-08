@@ -273,6 +273,12 @@ button {
   margin: 12px 0 0;
 }
 
+.api-error {
+  color: #a34f36;
+  font-size: 0.82rem;
+  margin: 22px 0 -10px;
+}
+
 .import-preview {
   display: grid;
   gap: 18px;

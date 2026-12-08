@@ -1,21 +1,70 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Note } from "../types";
 import { QuizCard } from "../components/QuizCard";
 import { ProgressBar } from "../components/ProgressBar";
-import { checkAnswer, generateQuiz } from "../services/quizGenerator";
-import type { QuizResult } from "../types";
+import { getQuestionsForNote, generateQuizForNote } from "../services/quizApi";
+import { checkAnswer } from "../services/quizGenerator";
+import type { Question, QuizResult } from "../types";
 
 export function QuizPage({ note }: { note?: Note }) {
-  const questions = note ? generateQuiz(note) : [];
+  const noteId = note?.id;
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<QuizResult[]>([]);
   const [lastAnswer, setLastAnswer] = useState<{ submitted: string; correct: boolean }>();
+
+  useEffect(() => {
+    setQuestions([]);
+    setIndex(0);
+    setResults([]);
+    setLastAnswer(undefined);
+    setLoadError("");
+    if (!noteId) return;
+    const currentNoteId = noteId;
+
+    let cancelled = false;
+    setLoading(true);
+
+    async function loadQuiz() {
+      try {
+        let generated = await getQuestionsForNote(currentNoteId);
+        if (!generated.length) {
+          generated = await generateQuizForNote(currentNoteId);
+        }
+        if (!cancelled) {
+          setQuestions(
+            generated.map((question) => ({
+              ...question,
+              prompt: question.question,
+            })),
+          );
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setLoadError(error instanceof Error ? error.message : "Could not load quiz.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadQuiz();
+    return () => {
+      cancelled = true;
+    };
+  }, [noteId]);
+
   if (!note || !questions.length)
     return (
       <section className="empty">
         <p className="eyebrow">Recall studio</p>
-        <h1>Select a note to begin.</h1>
-        <p>Choose a note from your library and Recordar will generate a quiz from it.</p>
+        <h1>{loading ? "Preparing your quiz..." : "Select a note to begin."}</h1>
+        <p>
+          {loadError ||
+            "Choose a note from your library and Recordar will generate a quiz from it."}
+        </p>
       </section>
     );
   if (results.length === questions.length) {
