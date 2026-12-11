@@ -20,8 +20,10 @@ Instructions for using the software:
 
 To recreate the development environment, you need the following software and/or libraries with the specified versions:
 
-* First thing here
-*
+* To boot up backend:    cd C:\Users\jason\Downloads\cse310\Recordar\backend
+                        .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+* To boot up frontend:  cd C:\Users\jason\Downloads\cse310\Recordar
+                        npm run dev
 *
 
 ## Useful Websites to Learn More

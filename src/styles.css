@@ -279,6 +279,15 @@ button {
   margin: 22px 0 -10px;
 }
 
+.app-message {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px;
+  color: #a34f36;
+  text-align: center;
+}
+
 .import-preview {
   display: grid;
   gap: 18px;
