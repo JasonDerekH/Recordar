@@ -3,17 +3,26 @@ import type { Note } from "../types";
 
 type Props = {
   note?: Note;
-  onSave: (title: string, content: string) => void;
+  onSave: (title: string, content: string, tags: string[], folder: string) => void;
   onDelete: (noteId: string) => void;
 };
 
 export function NoteEditor({ note, onSave, onDelete }: Props) {
   const [title, setTitle] = useState(note?.title ?? "");
   const [content, setContent] = useState(note?.content ?? "");
+  const [tags, setTags] = useState((note?.tags ?? []).join(", "));
+  const [folder, setFolder] = useState(note?.folder ?? "");
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (title.trim() && content.trim()) onSave(title.trim(), content.trim());
+    if (title.trim() && content.trim()) {
+      onSave(
+        title.trim(),
+        content.trim(),
+        tags.split(",").map((tag) => tag.trim()).filter(Boolean),
+        folder.trim(),
+      );
+    }
   }
 
   return (
@@ -40,6 +49,22 @@ export function NoteEditor({ note, onSave, onDelete }: Props) {
           onChange={(e) => setContent(e.target.value)}
           placeholder="Write the idea in your own words..."
           rows={7}
+        />
+      </label>
+      <label>
+        Tags
+        <input
+          value={tags}
+          onChange={(event) => setTags(event.target.value)}
+          placeholder="biology, exam review"
+        />
+      </label>
+      <label>
+        Folder
+        <input
+          value={folder}
+          onChange={(event) => setFolder(event.target.value)}
+          placeholder="School"
         />
       </label>
       <button type="submit">{note ? "Save changes" : "Add note"}</button>

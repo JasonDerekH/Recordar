@@ -58,6 +58,8 @@ def serialize_note(note: NoteRecord) -> Note:
         title=note.title,
         content=note.content,
         sourceFileName=note.source_file_name,
+        tags=note.tags or [],
+        folder=note.folder,
         createdAt=note.created_at.isoformat(),
         updatedAt=note.updated_at.isoformat(),
     )
@@ -102,6 +104,8 @@ async def create_note(request: NoteCreate, db: Session = Depends(get_db)):
         title=request.title,
         content=request.content,
         source_file_name=request.sourceFileName,
+        tags=request.tags,
+        folder=request.folder,
         created_at=now,
         updated_at=now,
     )
@@ -158,6 +162,10 @@ async def update_note(
         note.content = updates["content"]
     if "sourceFileName" in updates:
         note.source_file_name = updates["sourceFileName"]
+    if "tags" in updates and updates["tags"] is not None:
+        note.tags = updates["tags"]
+    if "folder" in updates:
+        note.folder = updates["folder"]
     note.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(note)

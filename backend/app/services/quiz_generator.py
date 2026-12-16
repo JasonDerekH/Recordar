@@ -16,6 +16,7 @@ def generate_questions(note: Note) -> list[QuizQuestion]:
             noteId=note.id,
             question=f'What do you remember about "{note.title}"?',
             answer=sentence,
+            options=[],
         )
         for sentence in sentences
     ]

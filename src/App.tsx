@@ -3,7 +3,13 @@ import { HomePage } from "./pages/HomePage";
 import { NotesPage } from "./pages/NotesPage";
 import { QuizPage } from "./pages/QuizPage";
 import { extractText } from "./services/documentParser";
-import { createNote, deleteNote, getNotes, updateNote } from "./services/api";
+import {
+  createNote,
+  deleteNote,
+  getNotes,
+  updateNote,
+  uploadTextNote,
+} from "./services/api";
 import type { ImportState, Note } from "./types";
 
 type Page = "home" | "notes" | "quiz";
@@ -36,12 +42,12 @@ export function App() {
     return <main className="app-message">Could not load notes: {apiError}</main>;
   }
 
-  async function save(title: string, content: string) {
+  async function save(title: string, content: string, tags: string[], folder: string) {
     setApiError("");
     try {
       const savedNote = selected
-        ? await updateNote(selected.id, title, content)
-        : await createNote(title, content);
+        ? await updateNote(selected.id, title, content, { tags, folder })
+        : await createNote(title, content, { tags, folder });
       setNotes((currentNotes) => {
         const exists = currentNotes.some((note) => note.id === savedNote.id);
         return exists
@@ -78,6 +84,15 @@ export function App() {
     setImportState({ status: "reading", fileName: file.name });
 
     try {
+      if (file.name.toLowerCase().endsWith(".txt")) {
+        const note = await uploadTextNote(file);
+        setNotes((currentNotes) => [note, ...currentNotes]);
+        setSelected(note);
+        setImportState({ status: "idle" });
+        setPage("notes");
+        return;
+      }
+
       const extractedText = await extractText(file);
       const title = file.name.replace(/\.(txt|docx)$/i, "");
 

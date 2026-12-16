@@ -8,7 +8,7 @@ type Props = {
   notes: Note[];
   selected?: Note;
   onSelect: (note?: Note) => void;
-  onSave: (title: string, content: string) => void;
+  onSave: (title: string, content: string, tags: string[], folder: string) => void;
   onDelete: (noteId: string) => void;
   onImport: (file: File) => Promise<void>;
   importState: ImportState;

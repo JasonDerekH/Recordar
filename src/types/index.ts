@@ -3,6 +3,7 @@ export type Note = {
   title: string;
   content: string;
   tags?: string[];
+  folder?: string;
   sourceFileName?: string;
   createdAt: string;
   updatedAt: string;
