@@ -2,7 +2,7 @@ export type Note = {
   id: string;
   title: string;
   content: string;
-  tags: string[];
+  tags?: string[];
   sourceFileName?: string;
   createdAt: string;
   updatedAt: string;

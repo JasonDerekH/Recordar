@@ -9,6 +9,7 @@ type Props = {
   selected?: Note;
   onSelect: (note?: Note) => void;
   onSave: (title: string, content: string) => void;
+  onDelete: (noteId: string) => void;
   onImport: (file: File) => Promise<void>;
   importState: ImportState;
   onSaveImport: (title: string, content: string) => void;
@@ -21,6 +22,7 @@ export function NotesPage({
   selected,
   onSelect,
   onSave,
+  onDelete,
   onImport,
   importState,
   onSaveImport,
@@ -33,7 +35,7 @@ export function NotesPage({
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return notes;
     return notes.filter((note) =>
-      `${note.title} ${note.content} ${note.tags.join(" ")}`
+      `${note.title} ${note.content} ${(note.tags ?? []).join(" ")}`
         .toLowerCase()
         .includes(normalizedQuery),
     );
@@ -107,7 +109,7 @@ export function NotesPage({
       </div>
       <div className="notes-layout">
         <NoteList notes={filteredNotes} selectedId={selected?.id} onSelect={onSelect} />
-        <NoteEditor note={selected} onSave={onSave} />
+        <NoteEditor note={selected} onSave={onSave} onDelete={onDelete} />
       </div>
       {!filteredNotes.length && (
         <div className="empty-library">

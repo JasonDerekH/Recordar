@@ -30,6 +30,12 @@ class QuizQuestion(BaseModel):
     options: list[str] | None = None
 
 
+class QuizQuestionCreate(BaseModel):
+    question: str
+    answer: str
+    options: list[str] | None = None
+
+
 class QuizAttempt(BaseModel):
     id: str
     noteId: str

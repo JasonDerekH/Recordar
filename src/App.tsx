@@ -1,45 +1,76 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HomePage } from "./pages/HomePage";
 import { NotesPage } from "./pages/NotesPage";
 import { QuizPage } from "./pages/QuizPage";
 import { extractText } from "./services/documentParser";
-import { createNote, updateNote } from "./services/notesApi";
+import { createNote, deleteNote, getNotes, updateNote } from "./services/api";
 import type { ImportState, Note } from "./types";
 
 type Page = "home" | "notes" | "quiz";
 
-export function App({
-  notes,
-  onNotesChange,
-}: {
-  notes: Note[];
-  onNotesChange: (notes: Note[]) => void;
-}) {
+export function App() {
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState<Page>("home");
-  const [selected, setSelected] = useState<Note | undefined>(notes[0]);
+  const [selected, setSelected] = useState<Note | undefined>();
   const [importState, setImportState] = useState<ImportState>({
     status: "idle",
   });
   const [apiError, setApiError] = useState("");
 
+  useEffect(() => {
+    getNotes()
+      .then((loadedNotes) => {
+        setNotes(loadedNotes);
+        setSelected(loadedNotes[0]);
+      })
+      .catch((error: Error) => setApiError(error.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <main className="app-message">Loading your notes...</main>;
+  }
+
+  if (apiError && !notes.length) {
+    return <main className="app-message">Could not load notes: {apiError}</main>;
+  }
+
   async function save(title: string, content: string) {
     setApiError("");
     try {
-      const note = selected
-        ? await updateNote(selected.id, {
-            title,
-            content,
-            sourceFileName: selected.sourceFileName,
-          })
-        : await createNote({ title, content });
-      const next = selected
-        ? notes.map((item) => (item.id === selected.id ? note : item))
-        : [note, ...notes];
-      onNotesChange(next);
-      setSelected(note);
+      const savedNote = selected
+        ? await updateNote(selected.id, title, content)
+        : await createNote(title, content);
+      setNotes((currentNotes) => {
+        const exists = currentNotes.some((note) => note.id === savedNote.id);
+        return exists
+          ? currentNotes.map((note) =>
+              note.id === savedNote.id ? savedNote : note,
+            )
+          : [savedNote, ...currentNotes];
+      });
+      setSelected(savedNote);
       setPage("notes");
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Could not save note.");
+    }
+  }
+
+  async function removeNote(noteId: string) {
+    setApiError("");
+    try {
+      await deleteNote(noteId);
+      setNotes((currentNotes) => {
+        const next = currentNotes.filter((note) => note.id !== noteId);
+        setSelected((currentSelected) =>
+          currentSelected?.id === noteId ? next[0] : currentSelected,
+        );
+        return next;
+      });
+      setPage("notes");
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : "Could not delete note.");
     }
   }
 
@@ -73,13 +104,9 @@ export function App({
     if (!content.trim()) return;
     setApiError("");
     try {
-      const note = await createNote({
-        title: title.trim() || "Imported note",
-        content: content.trim(),
-        sourceFileName: importState.fileName,
-      });
+      const note = await createNote(title.trim() || "Imported note", content.trim());
 
-      onNotesChange([note, ...notes]);
+      setNotes((currentNotes) => [note, ...currentNotes]);
       setSelected(note);
       setImportState({ status: "idle" });
       setPage("notes");
@@ -129,6 +156,7 @@ export function App({
             selected={selected}
             onSelect={setSelected}
             onSave={save}
+            onDelete={removeNote}
             onImport={handleImport}
             importState={importState}
             onSaveImport={saveImportedNote}

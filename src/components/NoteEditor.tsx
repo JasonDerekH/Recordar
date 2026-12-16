@@ -1,9 +1,13 @@
 import { useState } from "react";
 import type { Note } from "../types";
 
-type Props = { note?: Note; onSave: (title: string, content: string) => void };
+type Props = {
+  note?: Note;
+  onSave: (title: string, content: string) => void;
+  onDelete: (noteId: string) => void;
+};
 
-export function NoteEditor({ note, onSave }: Props) {
+export function NoteEditor({ note, onSave, onDelete }: Props) {
   const [title, setTitle] = useState(note?.title ?? "");
   const [content, setContent] = useState(note?.content ?? "");
 
@@ -39,6 +43,15 @@ export function NoteEditor({ note, onSave }: Props) {
         />
       </label>
       <button type="submit">{note ? "Save changes" : "Add note"}</button>
+      {note && (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => onDelete(note.id)}
+        >
+          Delete note
+        </button>
+      )}
     </form>
   );
 }
