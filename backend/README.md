@@ -1,5 +1,6 @@
 # Recordar API
 
+# This is just for Backend, there is a separate README 
 ## Local setup
 
 ```powershell
