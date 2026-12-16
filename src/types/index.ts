@@ -2,7 +2,8 @@ export type Note = {
   id: string;
   title: string;
   content: string;
-  tags: string[];
+  tags?: string[];
+  folder?: string;
   sourceFileName?: string;
   createdAt: string;
   updatedAt: string;
@@ -22,6 +23,22 @@ export type Question = {
   prompt: string;
   answer: string;
   options?: string[];
+};
+
+export type QuizQuestion = {
+  id: string;
+  noteId: string;
+  question: string;
+  answer: string;
+  options?: string[];
+};
+
+export type QuizAttempt = {
+  id: string;
+  noteId: string;
+  score: number;
+  totalQuestions: number;
+  completedAt: string;
 };
 
 export type QuizResult = {

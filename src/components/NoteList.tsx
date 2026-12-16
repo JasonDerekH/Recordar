@@ -20,7 +20,8 @@ export function NoteList({ notes, selectedId, onSelect }: Props) {
                 day: "numeric",
               })}
             </small>
-            {note.tags.slice(0, 2).map((tag) => (
+            {note.folder && <small className="tag">{note.folder}</small>}
+            {(note.tags ?? []).slice(0, 2).map((tag) => (
               <small className="tag" key={tag}>
                 {tag}
               </small>
